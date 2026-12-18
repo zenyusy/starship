@@ -1,7 +1,21 @@
 use super::utils::format;
-use super::{Context, Module, ModuleConfig, Shell};
-use crate::configs::character::CharacterConfig;
+use super::{Context, Module, Shell};
 use crate::formatter::StringFormatter;
+use jiff::{
+    Timestamp,
+    tz::{self, TimeZone},
+};
+
+fn symbol_time(c: bool) -> String {
+    // Fixed UTC+8 offset, not a regional timezone, so no DST.
+    let tz = TimeZone::fixed(tz::offset(8));
+    let n = tz.to_datetime(Timestamp::now());
+    if c {
+        n.strftime("[%H](bg:26):%M:%S").to_string()
+    } else {
+        n.strftime("%H:%M:%S").to_string()
+    }
+}
 
 /// Creates a module for the prompt character
 ///
@@ -12,54 +26,34 @@ use crate::formatter::StringFormatter;
 /// - If the exit-code was anything else, it will be formatted with
 ///   `error_symbol` (red arrow by default)
 pub fn module<'a>(context: &'a Context) -> Option<Module<'a>> {
-    enum ShellEditMode {
-        Normal,
-        Visual,
-        Replace,
-        ReplaceOne,
-        Insert,
-    }
-    const ASSUMED_MODE: ShellEditMode = ShellEditMode::Insert;
-    // TODO: extend config to more modes
-
     let mut module = context.new_module("character");
-    let config: CharacterConfig = CharacterConfig::try_load(module.config);
 
-    let props = &context.properties;
-    let exit_code = props.status_code.as_deref().unwrap_or("0");
-    let keymap = props.keymap.as_str();
-    let exit_success = exit_code == "0";
+    // Only zsh is considered: its vi normal mode keymap is "vicmd"
+    let time = symbol_time(matches!(
+        (&context.shell, context.properties.keymap.as_str()),
+        (Shell::Zsh, "vicmd")
+    ));
 
-    // Match shell "keymap" names to normalized vi modes
-    // NOTE: in vi mode, fish reports normal mode as "default".
-    // Unfortunately, this is also the name of the non-vi default mode.
-    // We do some environment detection in src/init.rs to translate.
-    // The result: in non-vi fish, keymap is always reported as "insert"
-    let mode = match (&context.shell, keymap) {
-        (Shell::Fish, "default")
-        | (Shell::Zsh, "vicmd")
-        | (Shell::Cmd | Shell::PowerShell | Shell::Pwsh, "vi") => ShellEditMode::Normal,
-        (Shell::Fish, "visual") => ShellEditMode::Visual,
-        (Shell::Fish, "replace") => ShellEditMode::Replace,
-        (Shell::Fish, "replace_one") => ShellEditMode::ReplaceOne,
-        _ => ASSUMED_MODE,
+    // lf nesting level, e.g. "n1_"; an empty value counts as absent
+    let lf_level = context
+        .get_env("LF_LEVEL")
+        .filter(|level| !level.is_empty())
+        .map(|level| format!("[n{level}](bold)_"))
+        .unwrap_or_default();
+
+    // "P_" inside a Python virtual environment
+    let venv = if context
+        .get_env("VIRTUAL_ENV")
+        .is_some_and(|venv| !venv.is_empty())
+    {
+        "P_"
+    } else {
+        ""
     };
 
-    let symbol = match mode {
-        ShellEditMode::Normal => config.vimcmd_symbol,
-        ShellEditMode::Visual => config.vimcmd_visual_symbol,
-        ShellEditMode::Replace => config.vimcmd_replace_symbol,
-        ShellEditMode::ReplaceOne => config.vimcmd_replace_one_symbol,
-        ShellEditMode::Insert => {
-            if exit_success {
-                config.success_symbol
-            } else {
-                config.error_symbol
-            }
-        }
-    };
+    let symbol = &format!("{lf_level}{venv}{time}");
 
-    let parsed = StringFormatter::new(config.format).and_then(|formatter| {
+    let parsed = StringFormatter::new("$symbol ").and_then(|formatter| {
         formatter
             .map_variables_to_segments(|variable| match variable {
                 "symbol" => Some(format::styled(symbol, "", context, |_| None)),
