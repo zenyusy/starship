@@ -53,12 +53,12 @@ impl DirectoryConfig<'_> {
 impl Default for DirectoryConfig<'_> {
     fn default() -> Self {
         Self {
-            truncation_length: 3,
-            truncate_to_repo: true,
+            truncation_length: 4,
+            truncate_to_repo: false,
             fish_style_pwd_dir_length: 0,
             use_logical_path: true,
             substitutions: Either::First(vec![]),
-            format: "[$path]($style)[$read_only]($read_only_style) ",
+            format: "[$path](fg:150) ",
             repo_root_format: "[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) ",
             style: "cyan bold",
             repo_root_style: None,
@@ -66,9 +66,9 @@ impl Default for DirectoryConfig<'_> {
             disabled: false,
             read_only: "🔒",
             read_only_style: "red",
-            truncation_symbol: "",
+            truncation_symbol: "|",
             home_symbol: "~",
-            use_os_path_sep: true,
+            use_os_path_sep: false,
         }
     }
 }

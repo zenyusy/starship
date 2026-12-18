@@ -155,14 +155,14 @@ impl Default for StarshipRootConfig {
     fn default() -> Self {
         Self {
             schema: "https://starship.rs/config-schema.json".to_string(),
-            format: "$all".to_string(),
-            right_format: String::new(),
+            format: "$character$directory$git_state$status".to_string(),
+            right_format: "$jobs$git_branch$git_status".to_string(),
             continuation_prompt: "[∙](bright-black) ".to_string(),
             user_profiles: IndexMap::new(),
             internal_profiles: default_profiles(),
             scan_timeout: 30,
-            command_timeout: 500,
-            add_newline: true,
+            command_timeout: 1900,
+            add_newline: false,
             follow_symlinks: true,
             palette: None,
             palettes: HashMap::default(),

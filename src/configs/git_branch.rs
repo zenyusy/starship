@@ -24,11 +24,11 @@ pub struct GitBranchConfig<'a> {
 impl Default for GitBranchConfig<'_> {
     fn default() -> Self {
         Self {
-            format: "on [$symbol$branch(:$remote_branch)]($style) ",
+            format: "$branch(:$remote_branch) ",
             symbol: " ",
             style: "bold purple",
-            truncation_length: i64::MAX,
-            truncation_symbol: "…",
+            truncation_length: 35,
+            truncation_symbol: " ",
             only_attached: false,
             always_show_remote: false,
             ignore_branches: vec![],

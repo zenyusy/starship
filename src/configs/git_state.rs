@@ -23,13 +23,13 @@ pub struct GitStateConfig<'a> {
 impl Default for GitStateConfig<'_> {
     fn default() -> Self {
         Self {
-            rebase: "REBASING",
-            merge: "MERGING",
-            revert: "REVERTING",
-            cherry_pick: "CHERRY-PICKING",
-            bisect: "BISECTING",
+            rebase: "REBAS",
+            merge: "MERG",
+            revert: "REVRT",
+            cherry_pick: "CHERRY",
+            bisect: "BISEC",
             am: "AM",
-            am_or_rebase: "AM/REBASE",
+            am_or_rebase: "AM/REBAS",
             style: "bold yellow",
             format: "\\([$state( $progress_current/$progress_total)]($style)\\) ",
             disabled: false,

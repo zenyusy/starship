@@ -33,9 +33,9 @@ pub struct StatusConfig<'a> {
 impl Default for StatusConfig<'_> {
     fn default() -> Self {
         Self {
-            format: "[$symbol$status]($style) ",
-            symbol: "❌",
-            success_symbol: "",
+            format: "$symbol ",
+            symbol: "[X](fg:166)",
+            success_symbol: "[☆](fg:8)",
             not_executable_symbol: "🚫",
             not_found_symbol: "🔍",
             sigint_symbol: "🧱",
@@ -49,7 +49,7 @@ impl Default for StatusConfig<'_> {
             pipestatus_separator: "|",
             pipestatus_format: "\\[$pipestatus\\] => [$symbol$common_meaning$signal_name$maybe_int]($style) ",
             pipestatus_segment_format: None,
-            disabled: true,
+            disabled: false,
         }
     }
 }

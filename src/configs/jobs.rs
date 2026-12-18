@@ -24,7 +24,7 @@ impl Default for JobsConfig<'_> {
             symbol_threshold: 1,
             number_threshold: 2,
             format: "[$symbol$number]($style) ",
-            symbol: "✦",
+            symbol: "j",
             style: "bold blue",
             disabled: false,
         }
